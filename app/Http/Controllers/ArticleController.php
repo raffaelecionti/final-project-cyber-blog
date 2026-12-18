@@ -44,6 +44,7 @@ class ArticleController extends Controller implements HasMiddleware
      */
     public function store(Request $request)
     {
+    
         $request->validate([
             'title' => 'required|unique:articles|min:5',
             'subtitle' => 'required|min:5',
@@ -62,6 +63,8 @@ class ArticleController extends Controller implements HasMiddleware
             'user_id' => Auth::user()->id,
             'slug' => Str::slug($request->title),
         ]);
+
+        Log::info("Articolo creato", ['user_id' => auth()->id(), 'article_id' => $article->id]);
         
         $tags = explode(',', $request->tags);
 
@@ -103,6 +106,7 @@ class ArticleController extends Controller implements HasMiddleware
      */
     public function update(Request $request, Article $article)
     {
+        Log::info("Articolo aggiornato", ['user_id' => auth()->id(), 'article_id' => $article->id]);
         $request->validate([
             'title' => 'required|min:5|unique:articles,title,' . $article->id,
             'subtitle' => 'required|min:5',
@@ -151,6 +155,7 @@ class ArticleController extends Controller implements HasMiddleware
      */
     public function destroy(Article $article)
     {
+        Log::info("Articolo cancellato", ['user_id' => auth()->id(), 'article_id' => $article->id]);
         foreach ($article->tags as $tag) {
             $article->tags()->detach($tag);
         }
